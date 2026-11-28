@@ -345,7 +345,7 @@ local function xu_ly_hoi_sinh(nhan_vat)
 
     luu_du_lieu_laser()
 
-    task.wait(1.5)
+    task.wait(0.5)
 
     if not dang_bat then return end
 
