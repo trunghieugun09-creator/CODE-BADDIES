@@ -1,0 +1,366 @@
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local VirtualUser = game:GetService("VirtualUser")
+local TweenService = game:GetService("TweenService")
+local CoreGui = game:GetService("CoreGui")
+
+local nguoi_choi = Players.LocalPlayer
+
+pcall(function()
+    if CoreGui:FindFirstChild("AntiAFK_GUI") then
+        CoreGui:FindFirstChild("AntiAFK_GUI"):Destroy()
+    end
+end)
+
+local dang_chay = true
+local thoi_diem_bat_dau = os.time()
+local so_lan_chan_kick = 0
+
+local ket_noi_idled = nguoi_choi.Idled:Connect(function()
+    if not dang_chay then return end
+    pcall(function()
+        VirtualUser:CaptureController()
+        VirtualUser:ClickButton2(Vector2.new())
+    end)
+    so_lan_chan_kick += 1
+end)
+
+local SG = Instance.new("ScreenGui")
+SG.Name = "AntiAFK_GUI"
+SG.ResetOnSpawn = false
+SG.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+SG.DisplayOrder = 999999
+pcall(function() SG.Parent = CoreGui end)
+if not SG.Parent then SG.Parent = nguoi_choi:WaitForChild("PlayerGui") end
+
+local MF = Instance.new("Frame")
+MF.Name = "MainFrame"
+MF.Size = UDim2.new(0, 52, 0, 52)
+MF.Position = UDim2.new(.5, -26, .1, 0)
+MF.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+MF.BackgroundTransparency = .2
+MF.BorderSizePixel = 0
+MF.ClipsDescendants = true
+MF.Active = true
+MF.Parent = SG
+
+local MFC = Instance.new("UICorner")
+MFC.CornerRadius = UDim.new(0, 10)
+MFC.Parent = MF
+
+local UIStrokeMain = Instance.new("UIStroke")
+UIStrokeMain.Color = Color3.fromRGB(0, 0, 0)
+UIStrokeMain.Thickness = 2
+UIStrokeMain.Parent = MF
+
+local TB = Instance.new("Frame")
+TB.Name = "TitleBar"
+TB.Size = UDim2.new(1, 0, 1, 0)
+TB.BackgroundColor3 = Color3.fromRGB(28, 28, 32)
+TB.BackgroundTransparency = .2
+TB.BorderSizePixel = 0
+TB.Parent = MF
+
+local TBC = Instance.new("UICorner")
+TBC.CornerRadius = UDim.new(0, 10)
+TBC.Parent = TB
+
+local TT = Instance.new("TextLabel")
+TT.Name = "TitleText"
+TT.Size = UDim2.new(1, -60, 1, 0)
+TT.Position = UDim2.new(0, 12, 0, 0)
+TT.BackgroundTransparency = 1
+TT.Text = "ANTI AFK"
+TT.TextColor3 = Color3.fromRGB(255, 255, 255)
+TT.Font = Enum.Font.GothamBold
+TT.TextSize = 14
+TT.TextXAlignment = Enum.TextXAlignment.Left
+TT.Visible = false
+TT.Parent = TB
+
+local MinB = Instance.new("TextButton")
+MinB.Name = "MinButton"
+MinB.Size = UDim2.new(0, 24, 0, 24)
+MinB.Position = UDim2.new(1, -52, 0, 5)
+MinB.BackgroundColor3 = Color3.fromRGB(50, 55, 60)
+MinB.Text = "—"
+MinB.TextColor3 = Color3.fromRGB(255, 255, 255)
+MinB.Font = Enum.Font.GothamBold
+MinB.TextSize = 14
+MinB.Visible = false
+MinB.Parent = TB
+
+local MinBC = Instance.new("UICorner")
+MinBC.CornerRadius = UDim.new(0, 6)
+MinBC.Parent = MinB
+
+local ClsB = Instance.new("TextButton")
+ClsB.Name = "CloseButton"
+ClsB.Size = UDim2.new(0, 24, 0, 24)
+ClsB.Position = UDim2.new(1, -24, 0, 5)
+ClsB.BackgroundColor3 = Color3.fromRGB(50, 40, 40)
+ClsB.Text = "X"
+ClsB.TextColor3 = Color3.fromRGB(255, 255, 255)
+ClsB.Font = Enum.Font.GothamBold
+ClsB.TextSize = 12
+ClsB.Visible = false
+ClsB.Parent = TB
+
+local ClsBC = Instance.new("UICorner")
+ClsBC.CornerRadius = UDim.new(0, 6)
+ClsBC.Parent = ClsB
+
+local ExpandBtn = Instance.new("TextButton")
+ExpandBtn.Size = UDim2.new(1, 0, 1, 0)
+ExpandBtn.BackgroundColor3 = Color3.fromRGB(40, 140, 90)
+ExpandBtn.BorderSizePixel = 0
+ExpandBtn.Text = ""
+ExpandBtn.Visible = true
+ExpandBtn.Parent = MF
+
+local ExpandC = Instance.new("UICorner")
+ExpandC.CornerRadius = UDim.new(0, 10)
+ExpandC.Parent = ExpandBtn
+
+local LogoText = Instance.new("TextLabel")
+LogoText.Size = UDim2.new(1, 0, 1, 0)
+LogoText.BackgroundTransparency = 1
+LogoText.Text = "AFK"
+LogoText.TextColor3 = Color3.fromRGB(255, 255, 255)
+LogoText.Font = Enum.Font.GothamBold
+LogoText.TextSize = 11
+LogoText.ZIndex = 21
+LogoText.Parent = ExpandBtn
+
+local CA = Instance.new("Frame")
+CA.Name = "ContentArea"
+CA.Size = UDim2.new(1, -20, 1, -50)
+CA.Position = UDim2.new(0, 10, 0, 42)
+CA.BackgroundColor3 = Color3.fromRGB(24, 24, 28)
+CA.BackgroundTransparency = .12
+CA.Visible = false
+CA.Parent = MF
+
+local CAC = Instance.new("UICorner")
+CAC.CornerRadius = UDim.new(0, 8)
+CAC.Parent = CA
+
+local list_layout = Instance.new("UIListLayout")
+list_layout.Padding = UDim.new(0, 6)
+list_layout.SortOrder = Enum.SortOrder.LayoutOrder
+list_layout.Parent = CA
+
+local padding = Instance.new("UIPadding")
+padding.PaddingTop = UDim.new(0, 8)
+padding.PaddingLeft = UDim.new(0, 8)
+padding.PaddingRight = UDim.new(0, 8)
+padding.Parent = CA
+
+local function tao_o(tieu_de, mo_ta)
+    local f = Instance.new("Frame")
+    f.Size = UDim2.new(1, 0, 0, 44)
+    f.BackgroundColor3 = Color3.fromRGB(28, 28, 32)
+    f.BackgroundTransparency = .15
+    f.Parent = CA
+
+    local fc = Instance.new("UICorner")
+    fc.CornerRadius = UDim.new(0, 7)
+    fc.Parent = f
+
+    local fs = Instance.new("UIStroke")
+    fs.Color = Color3.fromRGB(55, 55, 65)
+    fs.Transparency = .65
+    fs.Thickness = 1
+    fs.Parent = f
+
+    local tl = Instance.new("TextLabel")
+    tl.Size = UDim2.new(1, -120, 0, 15)
+    tl.Position = UDim2.new(0, 9, 0, 5)
+    tl.BackgroundTransparency = 1
+    tl.Text = tieu_de
+    tl.TextColor3 = Color3.fromRGB(255, 255, 255)
+    tl.Font = Enum.Font.GothamBold
+    tl.TextSize = 11
+    tl.TextXAlignment = Enum.TextXAlignment.Left
+    tl.Parent = f
+
+    local dl = Instance.new("TextLabel")
+    dl.Size = UDim2.new(1, -120, 0, 12)
+    dl.Position = UDim2.new(0, 9, 0, 23)
+    dl.BackgroundTransparency = 1
+    dl.Text = mo_ta
+    dl.TextColor3 = Color3.fromRGB(175, 175, 185)
+    dl.Font = Enum.Font.Gotham
+    dl.TextSize = 10
+    dl.TextXAlignment = Enum.TextXAlignment.Left
+    dl.TextTruncate = Enum.TextTruncate.AtEnd
+    dl.Parent = f
+
+    local gia = Instance.new("TextLabel")
+    gia.Size = UDim2.new(0, 110, 0, 20)
+    gia.Position = UDim2.new(1, -118, .5, -10)
+    gia.BackgroundTransparency = 1
+    gia.Text = "0"
+    gia.TextColor3 = Color3.fromRGB(255, 200, 50)
+    gia.Font = Enum.Font.GothamBold
+    gia.TextSize = 11
+    gia.TextXAlignment = Enum.TextXAlignment.Right
+    gia.Parent = f
+
+    return f, gia
+end
+
+local o_thoi_gian, nhan_thoi_gian = tao_o("THỜI GIAN CHẠY", "Từ lúc bắt đầu script")
+o_thoi_gian.LayoutOrder = 1
+
+local o_kick, nhan_kick = tao_o("AFK ĐÃ CHẶN", "Số lần chặn kick AFK thành công")
+o_kick.LayoutOrder = 2
+
+local o_trang_thai, nhan_trang_thai = tao_o("TRẠNG THÁI", "Đang hoạt động hay tắt")
+o_trang_thai.LayoutOrder = 3
+nhan_trang_thai.Text = "BẬT"
+nhan_trang_thai.TextColor3 = Color3.fromRGB(0, 200, 100)
+
+local nut_onoff = Instance.new("TextButton")
+nut_onoff.Size = UDim2.new(1, 0, 0, 40)
+nut_onoff.BackgroundColor3 = Color3.fromRGB(40, 140, 90)
+nut_onoff.Text = "TẮT CHỐNG AFK"
+nut_onoff.TextColor3 = Color3.new(1, 1, 1)
+nut_onoff.Font = Enum.Font.GothamBold
+nut_onoff.TextSize = 13
+nut_onoff.LayoutOrder = 4
+nut_onoff.Parent = CA
+
+local nut_onoff_c = Instance.new("UICorner")
+nut_onoff_c.CornerRadius = UDim.new(0, 7)
+nut_onoff_c.Parent = nut_onoff
+
+task.spawn(function()
+    while SG and SG.Parent do
+        if dang_chay then
+            local giay = os.time() - thoi_diem_bat_dau
+            nhan_thoi_gian.Text = string.format("%02d:%02d:%02d", math.floor(giay / 3600), math.floor((giay % 3600) / 60), giay % 60)
+        end
+        nhan_kick.Text = tostring(so_lan_chan_kick)
+        task.wait(1)
+    end
+end)
+
+nut_onoff.MouseButton1Click:Connect(function()
+    dang_chay = not dang_chay
+    if dang_chay then
+        nut_onoff.Text = "TẮT CHỐNG AFK"
+        nut_onoff.BackgroundColor3 = Color3.fromRGB(40, 140, 90)
+        nhan_trang_thai.Text = "BẬT"
+        nhan_trang_thai.TextColor3 = Color3.fromRGB(0, 200, 100)
+    else
+        nut_onoff.Text = "BẬT CHỐNG AFK"
+        nut_onoff.BackgroundColor3 = Color3.fromRGB(180, 50, 60)
+        nhan_trang_thai.Text = "TẮT"
+        nhan_trang_thai.TextColor3 = Color3.fromRGB(255, 100, 100)
+    end
+end)
+
+local isMin = true
+local curTween = nil
+local bigPos = UDim2.new(.5, -130, .5, -80)
+local smallPos = UDim2.new(.5, -26, .1, 0)
+
+local function tween_gui(ts, tp)
+    if curTween then curTween:Cancel() end
+    local ti = TweenInfo.new(.35, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+    local sT = TweenService:Create(MF, ti, {Size = ts})
+    sT:Play()
+    TweenService:Create(MF, ti, {Position = tp}):Play()
+    curTween = sT
+end
+
+local function thu_nho()
+    if isMin then return end
+    isMin = true
+    bigPos = MF.Position
+    tween_gui(UDim2.new(0, 52, 0, 52), smallPos)
+    CA.Visible = false
+    TT.Visible = false
+    ClsB.Visible = false
+    MinB.Visible = false
+    ExpandBtn.Visible = true
+    LogoText.Visible = true
+end
+
+local function phong_to()
+    if not isMin then return end
+    isMin = false
+    smallPos = MF.Position
+    tween_gui(UDim2.new(0, 260, 0, 250), bigPos)
+    ExpandBtn.Visible = false
+    LogoText.Visible = false
+    CA.Visible = true
+    TT.Visible = true
+    ClsB.Visible = true
+    MinB.Visible = true
+end
+
+MinB.MouseButton1Click:Connect(function()
+    if isMin then phong_to() else thu_nho() end
+end)
+
+ExpandBtn.MouseButton1Click:Connect(phong_to)
+
+ClsB.MouseButton1Click:Connect(function()
+    dang_chay = false
+    if ket_noi_idled then ket_noi_idled:Disconnect(); ket_noi_idled = nil end
+    SG:Destroy()
+end)
+
+local dragStart, dragPos, dragging, hasMoved, activeInput = nil, nil, false, false, nil
+
+local function on_input_began(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        if activeInput then return end
+        activeInput = input
+        dragStart = input.Position
+        dragPos = MF.Position
+        dragging = true
+        hasMoved = false
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                if input == activeInput then
+                    if isMin and not hasMoved then
+                        phong_to()
+                    end
+                    if hasMoved then
+                        if isMin then
+                            smallPos = MF.Position
+                        else
+                            bigPos = MF.Position
+                        end
+                    end
+                    dragging = false
+                    activeInput = nil
+                end
+            end
+        end)
+    end
+end
+
+local function on_input_changed(input)
+    if not dragging or input ~= activeInput then return end
+    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+        local delta = input.Position - dragStart
+        if math.abs(delta.X) > 3 or math.abs(delta.Y) > 3 then
+            hasMoved = true
+            MF.Position = UDim2.new(dragPos.X.Scale, dragPos.X.Offset + delta.X, dragPos.Y.Scale, dragPos.Y.Offset + delta.Y)
+        end
+    end
+end
+
+TB.InputBegan:Connect(function(i)
+    if not isMin then on_input_began(i) end
+end)
+
+MF.InputBegan:Connect(function(i)
+    if isMin then on_input_began(i) end
+end)
+
+UIS.InputChanged:Connect(on_input_changed)
