@@ -279,7 +279,7 @@ local function bat_dau_kich_hoat_laser()
 
         if da_toi_diem_detected
             and dang_bat
-            and (tick() - thoi_diem_toi_detected) >= 60
+            and (tick() - thoi_diem_toi_detected) >= 10
             and not da_bat_dau_bay_ve_toa_do
             and khoang_cach > ban_kinh_tam then
             task.spawn(bay_ve_toa_do)
