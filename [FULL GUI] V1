@@ -1,0 +1,213 @@
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local danh_sach_script = {
+    {
+        ten = "FARM CLONE SLAY",
+        url = "https://raw.githubusercontent.com/trunghieugun09-creator/CODE-BADDIES/refs/heads/main/%5BFARM%5D%20CLONE%20SLAY",
+        co_nut = true,
+        key = "clone",
+    },
+    {
+        ten = "FARM MAIN SLAY",
+        url = "https://raw.githubusercontent.com/trunghieugun09-creator/CODE-BADDIES/refs/heads/main/%5BFARM%5D%20MAIN%20SLAY",
+        co_nut = true,
+        key = "main",
+    },
+    {
+        ten = "ANTI AFK",
+        url = "https://raw.githubusercontent.com/trunghieugun09-creator/CODE-BADDIES/refs/heads/main/%5BTI%E1%BB%86N%20%C3%8DCH%5D%20ANTI%20AFK",
+        co_nut = false,
+        key = "afk",
+    },
+    {
+        ten = "GIẢM LAG MAP BADDIES",
+        url = "https://raw.githubusercontent.com/trunghieugun09-creator/CODE-BADDIES/refs/heads/main/%5BTI%E1%BB%86N%20%C3%8DCH%5D%20GI%E1%BA%A2M%20LAG%20MAP%20BADDIES",
+        co_nut = false,
+        key = "lag",
+    },
+}
+
+local da_chay = {}
+
+local function chay_script(entry)
+    if da_chay[entry.key] then return end
+    da_chay[entry.key] = true
+    task.spawn(function()
+        local ok, err = pcall(function()
+            loadstring(game:HttpGet(entry.url))()
+        end)
+        if not ok then
+            warn("[GUI] Lỗi khi load " .. entry.ten .. ": " .. tostring(err))
+            da_chay[entry.key] = nil
+        end
+    end)
+end
+
+for _, entry in ipairs(danh_sach_script) do
+    if not entry.co_nut then
+        chay_script(entry)
+    end
+end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "ScriptLoaderGui"
+gui.ResetOnSpawn = false
+gui.DisplayOrder = 999999
+pcall(function() gui.Parent = game:GetService("CoreGui") end)
+if not gui.Parent then gui.Parent = player:WaitForChild("PlayerGui") end
+
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.new(0, 320, 0, 300)
+frame.Position = UDim2.new(0.5, -160, 0.5, -150)
+frame.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+frame.BackgroundTransparency = 0.1
+frame.BorderSizePixel = 0
+frame.Active = true
+frame.ClipsDescendants = true
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 12)
+
+local vien = Instance.new("UIStroke", frame)
+vien.Color = Color3.fromRGB(200, 200, 255)
+vien.Thickness = 2
+vien.Transparency = 0.3
+
+local title_bar = Instance.new("Frame", frame)
+title_bar.Size = UDim2.new(1, 0, 0, 36)
+title_bar.BackgroundColor3 = Color3.fromRGB(50, 50, 70)
+title_bar.BorderSizePixel = 0
+Instance.new("UICorner", title_bar).CornerRadius = UDim.new(0, 12)
+
+local title_text = Instance.new("TextLabel", title_bar)
+title_text.Size = UDim2.new(1, -80, 1, 0)
+title_text.Position = UDim2.new(0, 12, 0, 0)
+title_text.BackgroundTransparency = 1
+title_text.Text = "BADDIES LOADER"
+title_text.TextColor3 = Color3.fromRGB(220, 220, 255)
+title_text.Font = Enum.Font.GothamBold
+title_text.TextSize = 14
+title_text.TextXAlignment = Enum.TextXAlignment.Left
+
+local nut_x = Instance.new("TextButton", title_bar)
+nut_x.Size = UDim2.new(0, 26, 0, 26)
+nut_x.Position = UDim2.new(1, -32, 0.5, -13)
+nut_x.BackgroundColor3 = Color3.fromRGB(180, 50, 60)
+nut_x.Text = "X"
+nut_x.TextColor3 = Color3.new(1, 1, 1)
+nut_x.Font = Enum.Font.GothamBold
+nut_x.TextSize = 12
+Instance.new("UICorner", nut_x).CornerRadius = UDim.new(0, 6)
+
+local nut_thu_nho = Instance.new("TextButton", title_bar)
+nut_thu_nho.Size = UDim2.new(0, 26, 0, 26)
+nut_thu_nho.Position = UDim2.new(1, -62, 0.5, -13)
+nut_thu_nho.BackgroundColor3 = Color3.fromRGB(70, 90, 140)
+nut_thu_nho.Text = "—"
+nut_thu_nho.TextColor3 = Color3.new(1, 1, 1)
+nut_thu_nho.Font = Enum.Font.GothamBold
+nut_thu_nho.TextSize = 14
+Instance.new("UICorner", nut_thu_nho).CornerRadius = UDim.new(0, 6)
+
+local content = Instance.new("Frame", frame)
+content.Name = "Content"
+content.Size = UDim2.new(1, -20, 1, -50)
+content.Position = UDim2.new(0, 10, 0, 44)
+content.BackgroundTransparency = 1
+
+local layout = Instance.new("UIListLayout", content)
+layout.Padding = UDim.new(0, 6)
+layout.SortOrder = Enum.SortOrder.LayoutOrder
+
+for i, entry in ipairs(danh_sach_script) do
+    if entry.co_nut then
+        local nut = Instance.new("TextButton", content)
+        nut.Size = UDim2.new(1, 0, 0, 44)
+        nut.BackgroundColor3 = Color3.fromRGB(40, 140, 90)
+        nut.Text = ""
+        nut.LayoutOrder = i
+        Instance.new("UICorner", nut).CornerRadius = UDim.new(0, 8)
+
+        local txt = Instance.new("TextLabel", nut)
+        txt.Size = UDim2.new(1, -20, 1, 0)
+        txt.Position = UDim2.new(0, 10, 0, 0)
+        txt.BackgroundTransparency = 1
+        txt.Text = "▶ " .. entry.ten
+        txt.TextColor3 = Color3.new(1, 1, 1)
+        txt.Font = Enum.Font.GothamBold
+        txt.TextSize = 13
+        txt.TextXAlignment = Enum.TextXAlignment.Left
+
+        nut.MouseButton1Click:Connect(function()
+            if da_chay[entry.key] then
+                txt.Text = "✓ " .. entry.ten .. " (đã chạy)"
+                nut.BackgroundColor3 = Color3.fromRGB(60, 60, 80)
+                return
+            end
+            txt.Text = "⏳ Đang tải " .. entry.ten .. "..."
+            nut.BackgroundColor3 = Color3.fromRGB(180, 140, 40)
+            task.spawn(function()
+                local ok = pcall(function()
+                    loadstring(game:HttpGet(entry.url))()
+                end)
+                if ok then
+                    da_chay[entry.key] = true
+                    txt.Text = "✓ " .. entry.ten
+                    nut.BackgroundColor3 = Color3.fromRGB(60, 60, 80)
+                else
+                    txt.Text = "✗ Lỗi - " .. entry.ten
+                    nut.BackgroundColor3 = Color3.fromRGB(180, 50, 60)
+                end
+            end)
+        end)
+    end
+end
+
+local info = Instance.new("TextLabel", content)
+info.Size = UDim2.new(1, 0, 0, 30)
+info.BackgroundColor3 = Color3.fromRGB(50, 50, 70)
+info.BackgroundTransparency = 0.3
+info.Text = "  Anti AFK + Giảm Lag đã tự động chạy"
+info.TextColor3 = Color3.fromRGB(180, 255, 180)
+info.Font = Enum.Font.Gotham
+info.TextSize = 11
+info.TextXAlignment = Enum.TextXAlignment.Left
+info.LayoutOrder = 99
+Instance.new("UICorner", info).CornerRadius = UDim.new(0, 6)
+
+local dang_thu_nho = false
+nut_thu_nho.MouseButton1Click:Connect(function()
+    dang_thu_nho = not dang_thu_nho
+    if dang_thu_nho then
+        content.Visible = false
+        frame.Size = UDim2.new(0, 320, 0, 36)
+        nut_thu_nho.Text = "+"
+    else
+        content.Visible = true
+        frame.Size = UDim2.new(0, 320, 0, 300)
+        nut_thu_nho.Text = "—"
+    end
+end)
+
+nut_x.MouseButton1Click:Connect(function()
+    gui:Destroy()
+end)
+
+local dragging, dragStart, startPos
+title_bar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = frame.Position
+    end
+end)
+frame.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStart
+        frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+frame.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+    end
+end)
