@@ -4,6 +4,7 @@ local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local HttpService = game:GetService("HttpService")
+local UserInputService = game:GetService("UserInputService")
 local nguoi_choi = Players.LocalPlayer
 
 local toa_do_moi = Vector3.new(1.9003, 8.9302, 373.2091)
@@ -372,25 +373,69 @@ giao_dien.DisplayOrder = 999999
 pcall(function() giao_dien.Parent = game:GetService("CoreGui") end)
 if not giao_dien.Parent then giao_dien.Parent = nguoi_choi:WaitForChild("PlayerGui") end
 
-local khung = Instance.new("Frame", giao_dien)
-khung.Size = UDim2.new(0, 300, 0, 210)
-khung.Position = UDim2.new(0.5, -150, 0.5, -105)
-khung.BackgroundColor3 = Color3.fromRGB(40, 40, 55)
-khung.BackgroundTransparency = 0.2
-khung.BorderSizePixel = 0
-Instance.new("UICorner", khung).CornerRadius = UDim.new(0, 10)
+local khung_chinh = Instance.new("Frame")
+khung_chinh.Size = UDim2.new(0, 300, 0, 230)
+khung_chinh.Position = UDim2.new(0.5, -150, 0.5, -115)
+khung_chinh.BackgroundColor3 = Color3.fromRGB(40, 40, 55)
+khung_chinh.BackgroundTransparency = 0.3
+khung_chinh.BorderSizePixel = 0
+khung_chinh.Active = true
+khung_chinh.ClipsDescendants = true
+khung_chinh.Parent = giao_dien
+Instance.new("UICorner", khung_chinh).CornerRadius = UDim.new(0, 12)
+local vien = Instance.new("UIStroke", khung_chinh)
+vien.Color = Color3.fromRGB(200, 200, 255)
+vien.Thickness = 2
+vien.Transparency = 0.2
 
-local tieu_de = Instance.new("TextLabel", khung)
-tieu_de.Size = UDim2.new(1, 0, 0, 30)
+local thanh_tieu_de = Instance.new("Frame", khung_chinh)
+thanh_tieu_de.Size = UDim2.new(1, 0, 0, 35)
+thanh_tieu_de.BackgroundColor3 = Color3.fromRGB(70, 70, 100)
+thanh_tieu_de.BackgroundTransparency = 0.3
+thanh_tieu_de.BorderSizePixel = 0
+thanh_tieu_de.Active = true
+Instance.new("UICorner", thanh_tieu_de).CornerRadius = UDim.new(0, 12)
+
+local tieu_de = Instance.new("TextLabel", thanh_tieu_de)
+tieu_de.Size = UDim2.new(1, -80, 1, 0)
+tieu_de.Position = UDim2.new(0, 12, 0, 0)
 tieu_de.BackgroundTransparency = 1
 tieu_de.Text = "Stomp + Webhook"
 tieu_de.TextColor3 = Color3.fromRGB(220, 220, 255)
 tieu_de.Font = Enum.Font.GothamBold
 tieu_de.TextSize = 14
+tieu_de.TextXAlignment = Enum.TextXAlignment.Left
 
-local o_nhap = Instance.new("TextBox", khung)
-o_nhap.Size = UDim2.new(1, -20, 0, 35)
-o_nhap.Position = UDim2.new(0, 10, 0, 35)
+local nut_thu_nho = Instance.new("TextButton", thanh_tieu_de)
+nut_thu_nho.Size = UDim2.new(0, 26, 0, 26)
+nut_thu_nho.Position = UDim2.new(1, -62, 0.5, -13)
+nut_thu_nho.BackgroundColor3 = Color3.fromRGB(70, 90, 140)
+nut_thu_nho.BackgroundTransparency = 0.3
+nut_thu_nho.Text = "—"
+nut_thu_nho.TextColor3 = Color3.new(1, 1, 1)
+nut_thu_nho.Font = Enum.Font.GothamBold
+nut_thu_nho.TextSize = 14
+Instance.new("UICorner", nut_thu_nho).CornerRadius = UDim.new(0, 6)
+
+local nut_x = Instance.new("TextButton", thanh_tieu_de)
+nut_x.Size = UDim2.new(0, 26, 0, 26)
+nut_x.Position = UDim2.new(1, -32, 0.5, -13)
+nut_x.BackgroundColor3 = Color3.fromRGB(180, 50, 60)
+nut_x.BackgroundTransparency = 0.3
+nut_x.Text = "X"
+nut_x.TextColor3 = Color3.new(1, 1, 1)
+nut_x.Font = Enum.Font.GothamBold
+nut_x.TextSize = 14
+Instance.new("UICorner", nut_x).CornerRadius = UDim.new(0, 6)
+
+local khung_noi_dung = Instance.new("Frame", khung_chinh)
+khung_noi_dung.Size = UDim2.new(1, -20, 1, -50)
+khung_noi_dung.Position = UDim2.new(0, 10, 0, 42)
+khung_noi_dung.BackgroundTransparency = 1
+
+local o_nhap = Instance.new("TextBox", khung_noi_dung)
+o_nhap.Size = UDim2.new(1, 0, 0, 35)
+o_nhap.Position = UDim2.new(0, 0, 0, 0)
 o_nhap.BackgroundColor3 = Color3.fromRGB(60, 60, 80)
 o_nhap.Text = ""
 o_nhap.PlaceholderText = "Dán webhook URL vào đây..."
@@ -401,9 +446,9 @@ o_nhap.ClearTextOnFocus = false
 o_nhap.TextXAlignment = Enum.TextXAlignment.Left
 Instance.new("UICorner", o_nhap).CornerRadius = UDim.new(0, 6)
 
-local nut_luu = Instance.new("TextButton", khung)
-nut_luu.Size = UDim2.new(1, -20, 0, 30)
-nut_luu.Position = UDim2.new(0, 10, 0, 75)
+local nut_luu = Instance.new("TextButton", khung_noi_dung)
+nut_luu.Size = UDim2.new(1, 0, 0, 30)
+nut_luu.Position = UDim2.new(0, 0, 0, 40)
 nut_luu.BackgroundColor3 = Color3.fromRGB(60, 80, 140)
 nut_luu.Text = "Lưu Webhook"
 nut_luu.TextColor3 = Color3.new(1, 1, 1)
@@ -411,24 +456,66 @@ nut_luu.Font = Enum.Font.GothamBold
 nut_luu.TextSize = 13
 Instance.new("UICorner", nut_luu).CornerRadius = UDim.new(0, 6)
 
-local nhan_trang_thai = Instance.new("TextLabel", khung)
-nhan_trang_thai.Size = UDim2.new(1, -20, 0, 18)
-nhan_trang_thai.Position = UDim2.new(0, 10, 0, 108)
+local nhan_trang_thai = Instance.new("TextLabel", khung_noi_dung)
+nhan_trang_thai.Size = UDim2.new(1, 0, 0, 18)
+nhan_trang_thai.Position = UDim2.new(0, 0, 0, 73)
 nhan_trang_thai.BackgroundTransparency = 1
 nhan_trang_thai.Text = ""
 nhan_trang_thai.TextColor3 = Color3.fromRGB(180, 255, 180)
 nhan_trang_thai.Font = Enum.Font.Gotham
 nhan_trang_thai.TextSize = 11
 
-local nut_start = Instance.new("TextButton", khung)
-nut_start.Size = UDim2.new(1, -20, 0, 40)
-nut_start.Position = UDim2.new(0, 10, 0, 130)
+local nut_start = Instance.new("TextButton", khung_noi_dung)
+nut_start.Size = UDim2.new(1, 0, 0, 40)
+nut_start.Position = UDim2.new(0, 0, 1, -40)
 nut_start.BackgroundColor3 = Color3.fromRGB(40, 140, 90)
 nut_start.Text = "START"
 nut_start.TextColor3 = Color3.new(1, 1, 1)
 nut_start.Font = Enum.Font.GothamBold
 nut_start.TextSize = 15
 Instance.new("UICorner", nut_start).CornerRadius = UDim.new(0, 8)
+
+local dang_keo = false
+local vi_tri_chuot_bat_dau = nil
+local vi_tri_khung_bat_dau = nil
+
+thanh_tieu_de.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dang_keo = true
+        vi_tri_chuot_bat_dau = input.Position
+        vi_tri_khung_bat_dau = khung_chinh.Position
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dang_keo and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local chenh_lech = input.Position - vi_tri_chuot_bat_dau
+        khung_chinh.Position = UDim2.new(
+            vi_tri_khung_bat_dau.X.Scale, vi_tri_khung_bat_dau.X.Offset + chenh_lech.X,
+            vi_tri_khung_bat_dau.Y.Scale, vi_tri_khung_bat_dau.Y.Offset + chenh_lech.Y
+        )
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dang_keo = false
+    end
+end)
+
+local dang_thu_nho = false
+nut_thu_nho.MouseButton1Click:Connect(function()
+    dang_thu_nho = not dang_thu_nho
+    if dang_thu_nho then
+        khung_noi_dung.Visible = false
+        khung_chinh.Size = UDim2.new(0, 300, 0, 35)
+        nut_thu_nho.Text = "+"
+    else
+        khung_noi_dung.Visible = true
+        khung_chinh.Size = UDim2.new(0, 300, 0, 230)
+        nut_thu_nho.Text = "—"
+    end
+end)
 
 nut_luu.MouseButton1Click:Connect(function()
     local url = o_nhap.Text
@@ -481,16 +568,51 @@ nut_start.MouseButton1Click:Connect(function()
     end
 end)
 
-local nut_x = Instance.new("TextButton", khung)
-nut_x.Size = UDim2.new(0, 24, 0, 24)
-nut_x.Position = UDim2.new(1, -28, 0, 4)
-nut_x.BackgroundColor3 = Color3.fromRGB(180, 50, 60)
-nut_x.Text = "X"
-nut_x.TextColor3 = Color3.new(1, 1, 1)
-nut_x.Font = Enum.Font.GothamBold
-nut_x.TextSize = 12
-Instance.new("UICorner", nut_x).CornerRadius = UDim.new(0, 6)
 nut_x.MouseButton1Click:Connect(function()
-    if dang_chay then dung() end
-    giao_dien:Destroy()
+    local hop_thoai = Instance.new("Frame", giao_dien)
+    hop_thoai.Size = UDim2.new(0, 240, 0, 120)
+    hop_thoai.Position = UDim2.new(0.5, -120, 0.5, -60)
+    hop_thoai.BackgroundColor3 = Color3.fromRGB(40, 40, 55)
+    hop_thoai.BackgroundTransparency = 0.2
+    hop_thoai.BorderSizePixel = 0
+    Instance.new("UICorner", hop_thoai).CornerRadius = UDim.new(0, 10)
+
+    local chu_hoi = Instance.new("TextLabel", hop_thoai)
+    chu_hoi.Size = UDim2.new(1, -20, 0, 40)
+    chu_hoi.Position = UDim2.new(0, 10, 0, 10)
+    chu_hoi.BackgroundTransparency = 1
+    chu_hoi.Text = "Bạn Có Muốn Xóa Không?"
+    chu_hoi.TextColor3 = Color3.fromRGB(255, 255, 255)
+    chu_hoi.Font = Enum.Font.GothamBold
+    chu_hoi.TextSize = 14
+
+    local nut_co = Instance.new("TextButton", hop_thoai)
+    nut_co.Size = UDim2.new(0, 90, 0, 35)
+    nut_co.Position = UDim2.new(0, 20, 1, -50)
+    nut_co.BackgroundColor3 = Color3.fromRGB(180, 50, 60)
+    nut_co.Text = "Có"
+    nut_co.TextColor3 = Color3.new(1, 1, 1)
+    nut_co.Font = Enum.Font.GothamBold
+    nut_co.TextSize = 14
+    Instance.new("UICorner", nut_co).CornerRadius = UDim.new(0, 6)
+
+    local nut_khong = Instance.new("TextButton", hop_thoai)
+    nut_khong.Size = UDim2.new(0, 90, 0, 35)
+    nut_khong.Position = UDim2.new(1, -110, 1, -50)
+    nut_khong.BackgroundColor3 = Color3.fromRGB(70, 70, 90)
+    nut_khong.Text = "Không"
+    nut_khong.TextColor3 = Color3.new(1, 1, 1)
+    nut_khong.Font = Enum.Font.GothamBold
+    nut_khong.TextSize = 14
+    Instance.new("UICorner", nut_khong).CornerRadius = UDim.new(0, 6)
+
+    nut_co.MouseButton1Click:Connect(function()
+        hop_thoai:Destroy()
+        if dang_chay then dung() end
+        giao_dien:Destroy()
+    end)
+
+    nut_khong.MouseButton1Click:Connect(function()
+        hop_thoai:Destroy()
+    end)
 end)
