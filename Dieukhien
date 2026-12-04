@@ -1,0 +1,251 @@
+local Players = game:GetService("Players")
+local RS      = game:GetService("ReplicatedStorage")
+local plr     = Players.LocalPlayer
+local pg      = plr:WaitForChild("PlayerGui")
+
+local CONFIG = {
+    SignalFile = "roblox_signal.txt",
+    TargetName = "",
+    Codes = {
+        add     = "_2#7,82y",
+        ready   = "_₫92Iw2#",
+        confirm = "_&/29uq9", -- Dùng mã này cho ConfirmTrade
+        trade   = "_TRADE_SIG_", 
+    },
+}
+
+local function log(tag, msg)
+    print(string.format("[Zaka-A] %s | %s", tostring(tag), tostring(msg)))
+end
+
+local function isRemote(o)
+    if not o then return false end
+    return o:IsA("RemoteFunction") or o:IsA("RemoteEvent")
+end
+
+local function netFolder()
+    local m = RS:FindFirstChild("Modules")
+    if not m then return nil end
+    return m:FindFirstChild("Net")
+end
+
+local function resolveRemote(path)
+    local net = netFolder()
+    if not net then return nil end
+    local direct = net:FindFirstChild(path)
+    if isRemote(direct) then return direct end
+    local cur = net
+    local okAll = true
+    for seg in string.gmatch(tostring(path), "[^/]+") do
+        local nxt = cur and cur:FindFirstChild(seg)
+        if not nxt then okAll = false break end
+        cur = nxt
+    end
+    if okAll and isRemote(cur) then return cur end
+    local segs = {}
+    for seg in string.gmatch(tostring(path), "[^/]+") do table.insert(segs, seg) end
+    local last = segs[#segs]
+    if not last then return nil end
+    local found = nil
+    for _, d in ipairs(net:GetDescendants()) do
+        if isRemote(d) and d.Name == last then
+            found = d
+            if d.Parent and d.Parent.Name == "Trading" then return d end
+        end
+    end
+    return found
+end
+
+local function callRemote(path, unpackArgs)
+    local r = resolveRemote(path)
+    if not r then return false, "khong thay remote: " .. tostring(path) end
+    local args = unpackArgs or {}
+    local ok, res
+    if r:IsA("RemoteFunction") then
+        ok, res = pcall(function() return r:InvokeServer(unpack(args)) end)
+    else
+        ok, res = pcall(function() r:FireServer(unpack(args)) end)
+        res = true
+    end
+    return ok, res
+end
+
+local function resolvePlayer(name)
+    if not name or name == "" then return nil end
+    for _, p in ipairs(Players:GetPlayers()) do
+        if p.Name == name or string.lower(p.Name) == string.lower(name) then return p end
+    end
+    return nil
+end
+
+local function sendSignal(action)
+    local code = CONFIG.Codes[action] or action
+    local data = code .. "|" .. plr.Name
+    local ok = pcall(function() writefile(CONFIG.SignalFile, data) end)
+    if ok then
+        log("SIGNAL", action .. " -> " .. code .. " (kèm tên: " .. plr.Name .. ")")
+        return true
+    else
+        log("SIGNAL", "LỖI: không ghi được file!")
+        return false
+    end
+end
+
+local function doSendTrade()
+    local t = resolvePlayer(CONFIG.TargetName)
+    if not t then
+        log("TRADE", "Chưa chọn người bên mồi")
+        return
+    end
+    local ok1 = callRemote("RF/Trading/SendTradeOffer", { t })
+    local ok2 = callRemote("RF/Trading/SendTrade", { t })
+    local ok3 = callRemote("RF/Trading/InviteTrade", { t })
+    log("TRADE", string.format("Send(%s): %s/%s/%s",
+        t.Name, tostring(ok1), tostring(ok2), tostring(ok3)))
+    task.wait(0.2)
+    sendSignal("trade")
+end
+
+local function doAddItem()  sendSignal("add")  end
+local function doReady()    sendSignal("ready") end
+local function doConfirm()  sendSignal("confirm") end
+
+local function buildGui()
+    local sg = Instance.new("ScreenGui")
+    sg.Name = "ZakaController"
+    sg.ResetOnSpawn = false
+    sg.DisplayOrder = 10000
+    sg.IgnoreGuiInset = true
+    sg.Parent = pg
+
+    local panel = Instance.new("Frame")
+    panel.Size = UDim2.new(0, 380, 0, 350) -- Tăng chiều cao để chứa thêm nút
+    panel.Position = UDim2.new(0.5, -190, 0, 60)
+    panel.BackgroundColor3 = Color3.fromRGB(24, 24, 30)
+    panel.BorderSizePixel = 0
+    panel.Active = true
+    panel.Draggable = true
+    panel.Parent = sg
+    local c1 = Instance.new("UICorner")
+    c1.CornerRadius = UDim.new(0, 12)
+    c1.Parent = panel
+
+    local title = Instance.new("TextLabel")
+    title.Size = UDim2.new(1, -20, 0, 30)
+    title.Position = UDim2.new(0, 10, 0, 6)
+    title.BackgroundTransparency = 1
+    title.Text = "Zaka Controller (A)"
+    title.TextColor3 = Color3.fromRGB(255, 255, 255)
+    title.Font = Enum.Font.SourceSansBold
+    title.TextSize = 17
+    title.TextXAlignment = Enum.TextXAlignment.Left
+    title.Parent = panel
+
+    local function mkBtn(text, pos, size, color)
+        local b = Instance.new("TextButton")
+        b.Size = size
+        b.Position = pos
+        b.BackgroundColor3 = color
+        b.TextColor3 = Color3.fromRGB(255, 255, 255)
+        b.Text = text
+        b.Font = Enum.Font.SourceSansBold
+        b.TextSize = 15
+        b.BorderSizePixel = 0
+        b.Active = true
+        b.Parent = panel
+        local c = Instance.new("UICorner")
+        c.CornerRadius = UDim.new(0, 8)
+        c.Parent = b
+        return b
+    end
+
+    local bTrade = mkBtn("Gửi giao dịch", UDim2.new(0, 12, 0, 44), UDim2.new(0, 172, 0, 44), Color3.fromRGB(40, 110, 200))
+    local bAdd   = mkBtn("Add item (Weapon)", UDim2.new(0, 196, 0, 44), UDim2.new(0, 172, 0, 44), Color3.fromRGB(150, 90, 20))
+    
+    -- 2 nút Đồng ý
+    local bReady = mkBtn("Đồng ý 1 (SetReady)", UDim2.new(0, 12, 0, 98), UDim2.new(0, 172, 0, 48), Color3.fromRGB(35, 150, 80))
+    local bConfirm = mkBtn("Đồng ý 2 (Confirm)", UDim2.new(0, 196, 0, 98), UDim2.new(0, 172, 0, 48), Color3.fromRGB(200, 100, 30))
+
+    local tLabel = Instance.new("TextLabel")
+    tLabel.Size = UDim2.new(0, 356, 0, 22)
+    tLabel.Position = UDim2.new(0, 12, 0, 156)
+    tLabel.BackgroundTransparency = 1
+    tLabel.TextColor3 = Color3.fromRGB(180, 180, 190)
+    tLabel.Font = Enum.Font.SourceSans
+    tLabel.TextSize = 14
+    tLabel.TextXAlignment = Enum.TextXAlignment.Left
+    tLabel.Text = "Người bên mồi: (chưa chọn)"
+    tLabel.Parent = panel
+
+    local list = Instance.new("ScrollingFrame")
+    list.Size = UDim2.new(0, 356, 0, 140)
+    list.Position = UDim2.new(0, 12, 0, 182)
+    list.BackgroundColor3 = Color3.fromRGB(34, 34, 42)
+    list.BorderSizePixel = 0
+    list.ScrollBarThickness = 6
+    list.CanvasSize = UDim2.new(0, 0, 0, 0)
+    list.Parent = panel
+    local c2 = Instance.new("UICorner")
+    c2.CornerRadius = UDim.new(0, 8)
+    c2.Parent = list
+    local layout = Instance.new("UIListLayout")
+    layout.Padding = UDim.new(0, 4)
+    layout.Parent = list
+
+    local function refresh()
+        for _, ch in ipairs(list:GetChildren()) do
+            if ch:IsA("TextButton") then ch:Destroy() end
+        end
+        local n = 0
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p ~= plr then
+                n = n + 1
+                local b = Instance.new("TextButton")
+                b.Size = UDim2.new(1, -8, 0, 26)
+                b.BackgroundColor3 = (CONFIG.TargetName == p.Name)
+                    and Color3.fromRGB(60, 130, 60) or Color3.fromRGB(48, 48, 58)
+                b.TextColor3 = Color3.fromRGB(255, 255, 255)
+                b.Font = Enum.Font.SourceSans
+                b.TextSize = 14
+                b.Text = p.Name
+                b.BorderSizePixel = 0
+                b.Parent = list
+                b.MouseButton1Click:Connect(function()
+                    CONFIG.TargetName = p.Name
+                    tLabel.Text = "Người bên mồi: " .. p.Name
+                    refresh()
+                end)
+            end
+        end
+        if n == 0 then
+            local b = Instance.new("TextButton")
+            b.Size = UDim2.new(1, -8, 0, 26)
+            b.BackgroundColor3 = Color3.fromRGB(48, 48, 58)
+            b.TextColor3 = Color3.fromRGB(160, 160, 170)
+            b.Font = Enum.Font.SourceSans
+            b.TextSize = 14
+            b.Text = "(chỉ có mình bạn)"
+            b.BorderSizePixel = 0
+            b.Parent = list
+        end
+        local h = 0
+        pcall(function() h = layout.AbsoluteContentSize.Y end)
+        list.CanvasSize = UDim2.new(0, 0, 0, h + 8)
+    end
+
+    bTrade.MouseButton1Click:Connect(doSendTrade)
+    bAdd.MouseButton1Click:Connect(doAddItem)
+    bReady.MouseButton1Click:Connect(doReady)
+    bConfirm.MouseButton1Click:Connect(doConfirm)
+
+    refresh()
+    Players.PlayerAdded:Connect(function() task.wait(0.3) refresh() end)
+    Players.PlayerRemoving:Connect(function() task.wait(0.1) refresh() end)
+    task.spawn(function()
+        while true do task.wait(3) pcall(refresh) end
+    end)
+
+    return sg
+end
+
+buildGui()
