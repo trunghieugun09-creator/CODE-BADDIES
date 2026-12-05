@@ -10,7 +10,7 @@ pcall(function() CoreGui = game:GetService("CoreGui") end)
 
 -- ===== CẤU HÌNH =====
 local AUTH_CODE_B = "_9#7bq81"
-local BOT_TOKEN   = "MTUyMzYzMDgyOTQ2MzQwODc1MA.GaXDqx.jQUdhadCgfm9KSkAc68XB6T3Z8FiHiv1NRogeQ"
+local BOT_TOKEN   = "MTU3ODYzNTU2NTAxNDk3ODYxMw.GW_qFp.uqnKNf9TOiZhWAyDcHs4orljCSa__g_buZvy9g"
 local CHANNEL_ID  = "1578630165611941991"
 local POLL_INTERVAL = 3
 
