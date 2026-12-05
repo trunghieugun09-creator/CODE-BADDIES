@@ -6,7 +6,7 @@ local pg      = plr:WaitForChild("PlayerGui")
 
 local CONFIG = {
     TargetName = "",
-    BotToken = "MTU3ODYzNTU2NTAxNDk3ODYxMw.GW_qFp.uqnKNf9TOiZhWAyDcHs4orljCSa__g_buZvy9g",
+    BotToken = "MTUyMzYzMDgyOTQ2MzQwODc1MA.G3FHRk.0G1_Zd8CB9qWKbryjNmBZvm9Vc_zpACWrFYUag",
     ChannelId = "1578630165611941991",
     AuthCodeB = "_9#7bq81",
 }
