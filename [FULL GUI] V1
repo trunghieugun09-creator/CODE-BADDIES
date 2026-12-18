@@ -22,7 +22,7 @@ local danh_sach_script = {
     },
     {
         ten = "GIẢM LAG MAP BADDIES",
-        url = "https://raw.githubusercontent.com/trunghieugun09-creator/CODE-BADDIES/refs/heads/main/%5BTI%E1%BB%86N%20%C3%8DCH%5D%20GI%E1%BA%A2M%20LAG%20MAP%20BADDIES",
+        url = "https://raw.githubusercontent.com/trgun09-creator/CODE-BADDIES/refs/heads/main/%5BTI%E1%BB%86N%20%C3%8DCH%5D%20GI%E1%BA%A2M%20LAG%20MAP%20BADDIES",
         co_nut = false,
         key = "lag",
     },
